@@ -18,6 +18,10 @@ export function DossierView({
         source={dossier.content}
         components={mdxComponents}
         options={{
+          // Dossier MDX is first-party content stored in this repo and relies on
+          // JSX expression props (e.g. headers={[...]}, rows={[...]}). next-mdx-remote
+          // v6 removes JS expressions by default. blockDangerousJS stays enabled.
+          blockJS: false,
           mdxOptions: {
             remarkPlugins: [remarkGfm],
           },
