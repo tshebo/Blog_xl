@@ -91,9 +91,15 @@ export function getAllDossiers(): DossierMeta[] {
     .readdirSync(DOSSIERS_DIR)
     .filter((file) => file.endsWith(".mdx"));
 
+  // Newest dossiers first: latest loggedDate on top, then curated order (higher = newer).
   return files
     .map((file) => parseDossierFile(file).meta)
-    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+    .sort(
+      (a, b) =>
+        b.loggedDate.localeCompare(a.loggedDate) ||
+        b.order - a.order ||
+        a.id.localeCompare(b.id)
+    );
 }
 
 export function getDossierBySlug(slug: string): DossierRecord | null {

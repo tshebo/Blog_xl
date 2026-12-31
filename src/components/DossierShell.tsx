@@ -85,10 +85,14 @@ export function DossierShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<string>("all");
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<
+    "idle" | "copied" | "shared" | "error"
+  >("idle");
   const [activeEntity, setActiveEntity] = useState<{
     label: string;
     term: string;
@@ -96,6 +100,7 @@ export function DossierShell({
   } | null>(null);
 
   const dossierRootRef = useRef<HTMLElement | null>(null);
+  const shareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const activeCount = useMemo(
     () => dossiers.filter((d) => d.status === "active").length,
@@ -105,6 +110,98 @@ export function DossierShell({
     () => dossiers.filter((d) => d.status === "queued").length,
     [dossiers]
   );
+  const lastUpdated = useMemo(
+    () =>
+      dossiers.reduce(
+        (latest, d) => (d.loggedDate > latest ? d.loggedDate : latest),
+        ""
+      ),
+    [dossiers]
+  );
+
+  // Track breakpoint so the single sidebar element can be a slide-in drawer on
+  // mobile and the collapsible static column on desktop.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => {
+      setIsDesktop(mq.matches);
+      if (mq.matches) setMobileOpen(false);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Mobile drawer: lock page scroll (preserving position), close on Escape.
+  useEffect(() => {
+    if (!mobileOpen || isDesktop) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen, isDesktop]);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    };
+  }, []);
+
+  const sidebarHidden = isDesktop ? desktopCollapsed : !mobileOpen;
+
+  function flashShareStatus(status: "copied" | "shared" | "error") {
+    setShareStatus(status);
+    if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    shareTimerRef.current = setTimeout(() => setShareStatus("idle"), 2200);
+  }
+
+  async function handleShare() {
+    const url = window.location.href;
+    const shareData = {
+      title: `${activeDossier.id} // ${activeDossier.title}`,
+      text: activeDossier.summaryLine || activeDossier.subtitle || undefined,
+      url,
+    };
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share(shareData);
+        flashShareStatus("shared");
+        return;
+      } catch (error) {
+        // User dismissed the native share sheet: no fallback, no message.
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = url;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        if (!copied) throw new Error("Copy command was rejected");
+      }
+      flashShareStatus("copied");
+    } catch {
+      flashShareStatus("error");
+    }
+  }
 
   const filteredDossiers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -120,6 +217,7 @@ export function DossierShell({
     setActiveTab("all");
     setActiveEntity(null);
     setNavigatingTo(null);
+    setShareStatus("idle");
     clearEntityMarks(dossierRootRef.current);
   }, [activeDossier.slug]);
 
@@ -166,7 +264,8 @@ export function DossierShell({
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               className="lg:hidden p-2 border border-ink bg-card hover:bg-ink hover:text-paper transition-colors rounded-sm cursor-pointer"
-              aria-label="Toggle Mobile Sidebar"
+              aria-label={mobileOpen ? "Close Mobile Sidebar" : "Open Mobile Sidebar"}
+              aria-controls="archive-sidebar"
               aria-expanded={mobileOpen}
             >
               <svg
@@ -249,22 +348,54 @@ export function DossierShell({
         ) : null}
       </header>
 
-      {/* MAIN APP SHELL (SMOOTH COLLAPSIBLE SIDEBAR + READING PANE) */}
+      {/* Mobile sidebar backdrop */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+        className={`no-print fixed inset-0 z-40 bg-ink/50 backdrop-blur-[1px] transition-opacity duration-300 lg:hidden ${
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+
+      {/* MAIN APP SHELL (SLIDE-IN MOBILE DRAWER + COLLAPSIBLE DESKTOP SIDEBAR + READING PANE) */}
       <div className="flex-1 flex flex-col lg:flex-row w-full max-w-[1600px] mx-auto">
-        {/* LEFT SIDEBAR: METADATA INDEX */}
+        {/* LEFT SIDEBAR: off-canvas drawer on mobile, static column on desktop */}
         <aside
-          aria-hidden={desktopCollapsed ? true : undefined}
-          className={`grid transition-[grid-template-rows,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 bg-paper/75 ${
-            mobileOpen
-              ? "grid-rows-[1fr] border-b border-ink opacity-100"
-              : "grid-rows-[0fr] border-b-0 opacity-0 lg:opacity-100"
-          } ${
+          id="archive-sidebar"
+          aria-label="Archive Index"
+          aria-hidden={sidebarHidden ? true : undefined}
+          inert={sidebarHidden}
+          className={`no-print fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] overflow-y-auto overscroll-contain border-r-2 border-ink bg-paper shadow-[4px_0_0px_rgba(24,24,27,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileOpen ? "translate-x-0" : "pointer-events-none -translate-x-full"
+          } lg:static lg:inset-auto lg:z-auto lg:grid lg:w-72 lg:max-w-none lg:translate-x-0 lg:overflow-hidden lg:border-r lg:border-ink lg:bg-paper/75 lg:shadow-none lg:pointer-events-auto lg:transition-[grid-template-rows,width,opacity] ${
             desktopCollapsed
-              ? "lg:grid-rows-[1fr] lg:w-0 lg:opacity-0 lg:border-r-0 lg:overflow-hidden"
-              : "lg:grid-rows-[1fr] lg:w-72 xl:w-80 lg:opacity-100 lg:border-b-0 lg:border-r lg:border-ink"
+              ? "lg:grid-rows-[1fr] lg:w-0 lg:opacity-0 lg:border-r-0"
+              : "lg:grid-rows-[1fr] xl:w-80 lg:opacity-100"
           }`}
         >
-          <div className="overflow-hidden flex flex-col w-full lg:w-72 xl:w-80 min-h-0">
+          <div className="overflow-hidden flex flex-col w-full min-h-full lg:min-h-0 lg:w-72 xl:w-80">
+            {/* Mobile drawer header */}
+            <div className="lg:hidden sticky top-0 z-10 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink">
+                Archive Index
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close Sidebar"
+                className="p-1.5 border border-ink bg-card hover:bg-ink hover:text-paper transition-colors rounded-sm cursor-pointer"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="square" d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
           {/* Archive Telemetry */}
           <div className="p-4 border-b border-hairline">
             <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted mb-3">
@@ -293,7 +424,7 @@ export function DossierShell({
                   Updated
                 </div>
                 <div className="font-mono text-[11px] font-bold text-ink mt-1.5">
-                  2026-12-30
+                  {lastUpdated || "—"}
                 </div>
               </div>
             </div>
@@ -402,7 +533,10 @@ export function DossierShell({
                   <button
                     key={entity.term}
                     type="button"
-                    onClick={() => handleEntityClick(entity.label, entity.term)}
+                    onClick={() => {
+                      handleEntityClick(entity.label, entity.term);
+                      if (!isDesktop) setMobileOpen(false);
+                    }}
                     className={`font-mono text-[10px] px-2 py-1 border transition-colors rounded-sm cursor-pointer ${
                       isSelected
                         ? "bg-ink text-paper border-ink shadow-[2px_2px_0px_#991B1B]"
@@ -465,22 +599,42 @@ export function DossierShell({
                 </div>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={handleShare}
+                  title="Share this dossier"
+                  aria-live="polite"
                   className="no-print inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase px-3 py-1.5 border border-ink bg-paper hover:bg-ink hover:text-paper transition-colors rounded-sm shadow-[2px_2px_0px_#18181B] cursor-pointer"
                 >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="square"
-                      d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"
-                    />
-                  </svg>
-                  Print File
+                  {shareStatus === "copied" || shareStatus === "shared" ? (
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="square" d="M5 13l4 4L19 7" />
+                    </svg>
+                  ) : (
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <path strokeLinecap="square" d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" />
+                    </svg>
+                  )}
+                  {shareStatus === "copied"
+                    ? "Link Copied"
+                    : shareStatus === "shared"
+                      ? "Shared"
+                      : shareStatus === "error"
+                        ? "Copy Failed"
+                        : "Share"}
                 </button>
               </div>
 
