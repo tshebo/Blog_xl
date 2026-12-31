@@ -1,0 +1,13 @@
+sources:
+  - id: "SRC-US-01"
+    label: "PBS NewsHour: March 2027 Retrial Livestream Hearing"
+    url: "https://www.pbs.org/newshour/nation/watch-live-lindsay-clancy-returns-to-court-as-judge-considers-livestream-ban-for-march-retrial"
+  - id: "SRC-US-02"
+    label: "Court TV: Defense Filing on Cameras & Double Jeopardy"
+    url: "https://www.courttv.com/news/lindsay-clancys-defense-fires-back-at-attempts-to-remove-cameras-from-retrial-the-best-answer-to-a-false-video-is-a-real-one/"
+  - id: "SRC-IE-01"
+    label: "The Irish Times: Deirdre Morley Archive"
+    url: "https://www.irishtimes.com/tags/deirdre-morley/"
+  - id: "SRC-IE-02"
+    label: "TheJournal.ie: Inquest Scope Challenge"
+    url: "https://www.thejournal.ie/mother-who-killed-her-three-children-sues-coroner-over-limits-placed-on-inquest-6885151-Nov2025/"
