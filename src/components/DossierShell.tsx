@@ -102,14 +102,6 @@ export function DossierShell({
   const dossierRootRef = useRef<HTMLElement | null>(null);
   const shareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const activeCount = useMemo(
-    () => dossiers.filter((d) => d.status === "active").length,
-    [dossiers]
-  );
-  const queuedCount = useMemo(
-    () => dossiers.filter((d) => d.status === "queued").length,
-    [dossiers]
-  );
   const lastUpdated = useMemo(
     () =>
       dossiers.reduce(
@@ -401,22 +393,13 @@ export function DossierShell({
             <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted mb-3">
               Archive Telemetry
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div className="border border-hairline bg-card p-2 rounded-sm">
                 <div className="font-mono text-[9px] text-muted uppercase">
                   Total Files
                 </div>
                 <div className="font-mono text-lg font-bold text-ink mt-0.5">
                   {String(dossiers.length).padStart(2, "0")}
-                </div>
-              </div>
-              <div className="border border-hairline bg-card p-2 rounded-sm">
-                <div className="font-mono text-[9px] text-muted uppercase">
-                  Active / Q
-                </div>
-                <div className="font-mono text-lg font-bold text-amberstamp mt-0.5">
-                  {String(activeCount).padStart(2, "0")}
-                  <span className="text-xs text-muted">/{queuedCount}</span>
                 </div>
               </div>
               <div className="border border-hairline bg-card p-2 rounded-sm">
@@ -449,7 +432,6 @@ export function DossierShell({
               <ul className="space-y-2.5">
                 {filteredDossiers.map((dossier) => {
                   const isCurrent = dossier.slug === activeDossier.slug;
-                  const isQueued = dossier.status === "queued";
 
                   return (
                     <li key={dossier.slug}>
@@ -464,36 +446,17 @@ export function DossierShell({
                         className={`block p-3 rounded-sm border transition-all duration-200 ease-out ${
                           isCurrent
                             ? "border-ink bg-card shadow-[3px_3px_0px_#18181B]"
-                            : isQueued
-                              ? "border-dashed border-hairline bg-paper opacity-80 hover:opacity-100 hover:border-ink/60 hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_#18181B]"
-                              : dossier.featured
-                                ? "border-ink/60 bg-card shadow-[2px_2px_0px_#18181B] hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#18181B]"
-                                : "border-hairline bg-card hover:border-ink hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_#18181B]"
+                            : dossier.featured
+                              ? "border-ink/60 bg-card shadow-[2px_2px_0px_#18181B] hover:border-ink hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#18181B]"
+                              : "border-hairline bg-card hover:border-ink hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_#18181B]"
                         }`}
                       >
-                        <div className="flex items-center justify-between mb-1 gap-2">
-                          <span
-                            className={`font-mono text-[10px] font-bold ${
-                              isQueued ? "text-muted" : "text-slatearch"
-                            }`}
-                          >
+                        <div className="mb-1">
+                          <span className="font-mono text-[10px] font-bold text-slatearch">
                             {dossier.id}
                           </span>
-                          {isQueued ? (
-                            <span className="font-mono text-[9px] px-1.5 py-0.5 bg-amberstamp/10 text-amberstamp border border-amberstamp/40 uppercase rounded-sm">
-                              Queued
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[9px] px-1.5 py-0.5 bg-crimson/10 text-crimson border border-crimson/40 uppercase rounded-sm">
-                              Active
-                            </span>
-                          )}
                         </div>
-                        <div
-                          className={`font-display text-sm font-bold leading-snug ${
-                            isQueued ? "text-muted" : "text-ink"
-                          }`}
-                        >
+                        <div className="font-display text-sm font-bold leading-snug text-ink">
                           {dossier.shortTitle}
                         </div>
                         <div className="font-mono text-[10px] text-muted mt-1">
