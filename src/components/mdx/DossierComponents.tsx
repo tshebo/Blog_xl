@@ -1,44 +1,7 @@
 import React from "react";
 import type { StampTone } from "@/lib/dossiers";
 import { Exhibit, ExhibitLocker } from "./ExhibitLocker";
-import Link from "next/link";
 
-type HeadlineCardProps = {
-  stamp?: string;
-  tone?: "crimson" | "slatearch" | "amberstamp" | "neutral";
-  title: string;
-  subtitle?: string;
-  href: string;
-  cta?: string;
-};
-
-export function HeadlineCard({
-  stamp,
-  tone = "slatearch",
-  title,
-  subtitle,
-  href,
-  cta = "Read dossier →",
-}: HeadlineCardProps) {
-  return (
-    <Link
-      href={href}
-      data-tone={tone}
-      className="block border-2 border-[#18181B] bg-[#F4F3EF] p-5 shadow-[4px_4px_0px_#18181B] transition-transform hover:-translate-y-0.5"
-    >
-      {stamp && (
-        <div className="mb-2 text-xs font-mono uppercase tracking-wider opacity-80">
-          {stamp}
-        </div>
-      )}
-      <div className="text-lg font-bold text-[#18181B]">{title}</div>
-      {subtitle && (
-        <p className="mt-1 text-sm text-[#18181B]/80">{subtitle}</p>
-      )}
-      <div className="mt-3 text-sm font-semibold underline">{cta}</div>
-    </Link>
-  );
-}
 
 export function DossierSection({
   id,
