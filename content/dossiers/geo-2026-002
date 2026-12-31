@@ -1,0 +1,116 @@
+---
+id: "GEO-2026-002"
+slug: "geo-2026-002"
+title: "Why Did the U.S. Strike Cuba? Receipts, Whispers, and the 2026 Map"
+shortTitle: "Why Did the U.S. Strike Cuba?"
+subtitle: "From drone claims and a 2026 strike map to Iraq 2003 memories and Epstein-file calendar chatter—laying out the angles so you and your friends can argue over the real questions."
+summaryLine: "2026 strike map, evidence doubts & open debates"
+status: "archival"
+featured: true
+order: 3
+loggedDate: "2026-12-31"
+stamps:
+  - label: "ARCHIVAL ENTRY // OPEN DEBATE"
+    tone: "crimson"
+  - label: "FACTS: 4/5 (CONTESTED RECORD)"
+    tone: "slatearch"
+  - label: "READER MODE: EASY READ / STORY-LED"
+    tone: "amberstamp"
+  - label: "DATE LOGGED: 2026-12-31"
+    tone: "neutral"
+leadIn:
+  label: "Before You Read"
+  text: "In our last entry, we looked at why Miami and Havana saw the December 28, 2026 airstrikes like two different worlds. Now comes the next question your group chat is probably asking: WHY did Washington actually pull the trigger? We're not here to play prosecutor or hand out a final verdict—just to put the official story, the old playbook echoes, the leverage game, and the weirdest calendar coincidences on the table."
+tabs:
+  - id: "sec-02"
+    label: "The 2026 Map"
+  - id: "sec-03"
+    label: "Why People Doubt"
+  - id: "sec-04"
+    label: "4 Angles Table"
+  - id: "sec-05"
+    label: "Debate Locker"
+entities:
+  - label: "Port of Havana"
+    term: "Port of Havana"
+  - label: "Donald Trump"
+    term: "Donald Trump"
+  - label: "Miguel Díaz-Canel"
+    term: "Miguel Díaz-Canel"
+  - label: "Iraq 2003"
+    term: "Iraq 2003"
+  - "Epstein Files"
+  - "Venezuela"
+  - "Nigeria"
+searchKeywords: "geo-2026-002 why did the us strike cuba 2026 airstrikes iraq 2003 epstein files wag the dog venezuela nigeria"
+---
+
+<DossierSection id="sec-01" title="01 // The Pitch: Four Ways to Read the Same Strike" badge="Open Room">
+
+When the U.S. hit four warehouses at a naval shipyard and drone site in the **Port of Havana** on **December 28, 2026**, the explanations came flying in from every direction. Washington pointed to drones, missiles, and defense. Havana called it a lie. Lawmakers asked for receipts. And online, people started connecting dots that may—or may not—belong together.
+
+<Callout title="Fair Starting Line (No Heroes, No Shortcuts)" tone="slatearch">
+- **The "bad rulers" point:** Nobody has to pretend Havana's government, Iran's leaders, or Saddam Hussein's regime were angels. Real abuses and real hostility make military action easier to sell in real time.
+- **The "receipts" point:** Even when a government has plenty of critics, asking *"where is the proof?"* isn't being disloyal—it's basic memory.
+- **The campfire rule:** Lay out what's confirmed, what's argued, and what's just noise, then let everyone in the room decide what carries weight.
+</Callout>
+
+<InlineNotice tone="crimson">
+→ A real villain doesn't automatically prove that every intelligence claim is accurate—and a sketchy calendar coincidence doesn't prove a secret plot.
+</InlineNotice>
+
+</DossierSection>
+
+<DossierSection id="sec-02" title="02 // Zooming Out: Cuba Inside the 2026 Strike Map" badge="Bigger Picture">
+
+Cuba didn't happen in a vacuum. Tracking across **2026**, analysts and reporters have tallied roughly **8 to 9 countries** hit by U.S. strikes or military operations (depending on whether Yemen is counted on its own), with very different legal footing and triggers:
+
+1. **Venezuela (Jan.):** Intervention tied to transition/oil leverage and the capture of Nicolás Maduro, with reported Venezuelan and Cuban security casualties.
+2. **Iran (from Feb.):** Major campaign alongside Israel targeting military and nuclear sites.
+3. **Ecuador & Nigeria (spring):** Joint security operations tied to border/cartel and anti-ISIS framing, now facing scrutiny over rights and oversight.
+4. **Syria, Iraq, Somalia & Yemen:** Ongoing or repeated strikes against militias, ISIS networks, and Houthi targets.
+5. **Cuba (Dec. 28):** Standoff strikes on Havana port/shipyard warehouses following months of fuel-blockade pressure.
+
+**What to talk about with friends:** *Is this one giant strategy—or a bunch of separate crises where Washington defaulted to airpower?*
+
+</DossierSection>
+
+<DossierSection id="sec-03" title="03 // Why People Doubt the Receipts (and Why Calendar Whispers Stick)" badge="Skepticism & Noise" badgeTone="crimson">
+
+When a government says *"trust us, it was a threat,"* two things collide: **old history** and **awkward timing**.
+
+* **The Iraq 2003 memory:** A quick history check matters here—the famous false-evidence case of the 2000s was **Iraq (2003)** and its WMD claims, not Iran. Still, the scar is the same: once people remember being sold certainty that fell apart later, every new briefing starts at a discount.
+* **The Havana evidence gap:** Official U.S. framing leaned on drone, missile, and torpedo risks—including contested reporting around uncorroborated intelligence trails—while Havana denied offensive capability, allies and legal experts questioned international law, and some lawmakers complained they hadn't seen the proof ahead of time.
+* **The Epstein-files calendar talk:** Critics and callers have pointed to dates lining up—December 2025 document drops next to Syria/Nigeria strikes, and Congress overriding a veto on Epstein transparency in mid-December 2026 before the December 28 Havana strike. There is **no proof** those files caused either operation, and military plans take longer than a news cycle, yet the timing is loud enough that people keep asking about distraction politics.
+
+</DossierSection>
+
+<DossierSection id="sec-04" title="04 // The 4-Angle Table: Why Did It Happen?" badge="Discussion Grid">
+
+<ComparisonTable
+  headers={["Angle", "What It Says", "Strongest Pushback"]}
+  rows={[
+    { label: "1. Official Story", left: "Stops drones, missiles & hostile bases before they mature.", right: "Thin public proof; contested briefings & pushback from allies.", emphasize: "crimson" },
+    { label: "2. Old Playbook Echo", left: "Rulers with bad records always get tested when tensions peak.", right: "Past overreach (like Iraq 2003) doesn't prove every strike is fake." },
+    { label: "3. Leverage Game", left: "Adds military heat to a fuel blockade, shipping lanes & talks.", right: "Risks trapping regular civilians or hardening standoff instead of deals.", highlightRow: true, stamp: "DEBATE" },
+    { label: "4. Timing Whispers", left: "Big strikes can shift headlines when Epstein & domestic heat spike.", right: "Zero causal proof; could just be coincidence or backfire in coverage." }
+  ]}
+/>
+
+</DossierSection>
+
+<DossierSection id="sec-05" title="05 // Exhibit Locker (Open Threads & Follow-Ups)" badge="Receipts & Queue">
+
+<ExhibitLocker>
+  <Exhibit code="EX-01" title="Epstein Distraction Commentary (Public Debate)" stamp="WHISPER LOG" tone="amberstamp" defaultOpen={true}>
+    https://www.youtube.com/watch?v=xXeBz28kVcs — Example of public "wag the dog" commentary linking the Cuba timing to Epstein-file fights (treat as opinion, not proof).
+  </Exhibit>
+  <Exhibit code="EX-02" title="Verification Checklist (What Would Actually Move the Needle)" stamp="AUDIT LIST" tone="slatearch">
+    Independent commercial satellite checks of the four Havana warehouses, any released War Powers/Article 51 legal memos, and verified hospital/coroner tallies.
+  </Exhibit>
+  <Exhibit code="EX-03" title="Next Dossier Hook" stamp="QUEUE" tone="crimson">
+    Compare the legal rules of <strong>host-consent strikes</strong> (like joint counter-ISIS ops) against <strong>unilateral port strikes</strong>—and check if satellite imagery ever settles the warehouse debate.
+  </Exhibit>
+</ExhibitLocker>
+
+</DossierSection>
